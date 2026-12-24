@@ -1,12 +1,10 @@
 import sys
 
-from PyQt6.QtWidgets import QApplication, QMainWindow
+from PyQt6.QtWidgets import QApplication
+
+from ana_pencere import AnaPencere
 
 uygulama = QApplication(sys.argv)
-
-pencere = QMainWindow()
-pencere.setWindowTitle("Döngü")
-pencere.resize(1000, 650)
+pencere = AnaPencere()
 pencere.show()
-
 sys.exit(uygulama.exec())
