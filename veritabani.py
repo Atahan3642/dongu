@@ -1,0 +1,44 @@
+import sqlite3
+
+
+class VeritabaniYoneticisi:
+    def __init__(self):
+        self.baglanti = sqlite3.connect("dongu.db")
+        self.tablolari_olustur()
+
+    def tablolari_olustur(self):
+        self.baglanti.executescript("""
+            CREATE TABLE IF NOT EXISTS AtikTuru (
+                id INTEGER PRIMARY KEY,
+                ad TEXT UNIQUE NOT NULL,
+                geri_donusume_uygun INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS AtikKaydi (
+                id INTEGER PRIMARY KEY,
+                tur_id INTEGER NOT NULL REFERENCES AtikTuru(id),
+                miktar_gram INTEGER NOT NULL CHECK (miktar_gram > 0),
+                kayit_tarihi TEXT NOT NULL,
+                durum TEXT NOT NULL,
+                teslim_tarihi TEXT,
+                aciklama TEXT
+            );
+            CREATE TABLE IF NOT EXISTS AylikHedef (
+                id INTEGER PRIMARY KEY,
+                yil INTEGER NOT NULL,
+                ay INTEGER NOT NULL,
+                hedef_gram INTEGER NOT NULL CHECK (hedef_gram > 0),
+                UNIQUE (yil, ay)
+            );
+        """)
+        turler = [("Kağıt / karton", 1), ("Plastik", 1), ("Cam", 1),
+                  ("Metal", 1), ("Organik", 0), ("Diğer", 0)]
+        self.baglanti.executemany(
+            "INSERT OR IGNORE INTO AtikTuru (ad, geri_donusume_uygun) "
+            "VALUES (?, ?)", turler)
+        self.baglanti.commit()
+
+
+if __name__ == "__main__":
+    db = VeritabaniYoneticisi()
+    for satir in db.baglanti.execute("SELECT * FROM AtikTuru"):
+        print(satir)
