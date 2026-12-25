@@ -37,6 +37,22 @@ class VeritabaniYoneticisi:
             "VALUES (?, ?)", turler)
         self.baglanti.commit()
 
+    def uygun_mu(self, tur):
+        satir = self.baglanti.execute(
+            "SELECT geri_donusume_uygun FROM AtikTuru WHERE ad = ?",
+            (tur,)).fetchone()
+        return satir[0] == 1
+
+    def kayit_ekle(self, kayit):
+        kayit.dogrula()
+        self.baglanti.execute(
+            "INSERT INTO AtikKaydi (tur_id, miktar_gram, kayit_tarihi, "
+            "durum, teslim_tarihi, aciklama) VALUES "
+            "((SELECT id FROM AtikTuru WHERE ad = ?), ?, ?, ?, ?, ?)",
+            (kayit.tur, kayit.miktar_gram, kayit.kayit_tarihi,
+             kayit.durum, kayit.teslim_tarihi, kayit.aciklama))
+        self.baglanti.commit()
+
 
 if __name__ == "__main__":
     db = VeritabaniYoneticisi()

@@ -1,3 +1,6 @@
+from PyQt6.QtWidgets import QMessageBox
+from modeller import AtikKaydi
+from veritabani import VeritabaniYoneticisi
 from PyQt6.QtCore import QDate
 from PyQt6.QtWidgets import (QComboBox, QDateEdit, QDoubleSpinBox,
                              QFormLayout, QLineEdit, QPushButton, QWidget)
@@ -40,6 +43,24 @@ class KayitFormu(QWidget):
         form.addRow(kaydet)
 
         self.durum.currentTextChanged.connect(self.durum_degisti)
+        self.db = VeritabaniYoneticisi()
+        kaydet.clicked.connect(self.kaydet)
 
     def durum_degisti(self, durum):
         self.teslim_tarihi.setEnabled(durum == "Teslim edildi")
+
+    def kaydet(self):
+        tur = self.tur.currentText()
+        kayit = AtikKaydi(
+            tur,
+            self.db.uygun_mu(tur),
+            round(self.miktar.value() * 1000),
+            self.kayit_tarihi.date().toString("yyyy-MM-dd"),
+            self.durum.currentText(),
+            self.teslim_tarihi.date().toString("yyyy-MM-dd"),
+            self.aciklama.text())
+        try:
+            self.db.kayit_ekle(kayit)
+            QMessageBox.information(self, "Döngü", "Kayıt eklendi.")
+        except ValueError as hata:
+            QMessageBox.warning(self, "Döngü", str(hata))
