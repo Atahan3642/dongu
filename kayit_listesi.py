@@ -5,12 +5,14 @@ from PyQt6.QtWidgets import (QLabel, QMenu, QMessageBox, QPushButton,
                              QWidget)
 
 from veritabani import VeritabaniYoneticisi
+from filtre import Filtre
 
 
 class KayitListesi(QWidget):
     def __init__(self):
         super().__init__()
         self.db = VeritabaniYoneticisi()
+        self.filtre = Filtre(self.yenile)
 
         self.tablo = self.tablo_olustur()
         self.tablo.cellClicked.connect(self.bekleyen_menusu)
@@ -25,6 +27,7 @@ class KayitListesi(QWidget):
             lambda: self.sil(self.teslim_tablosu, self.teslim_idler))
 
         yerlesim = QVBoxLayout(self)
+        yerlesim.addWidget(self.filtre)
         yerlesim.addWidget(QLabel("Bekleyen Kayıtlar"))
         yerlesim.addWidget(self.tablo)
         yerlesim.addWidget(sil_butonu)
@@ -63,6 +66,8 @@ class KayitListesi(QWidget):
             kayit_id, tarih, tur, gram, durum, teslim, aciklama = kayit
             degerler = [tarih, tur, f"{gram / 1000:.3f}", durum,
                         teslim or "", aciklama]
+            if not self.filtre.uyuyor_mu(tarih, tur, durum, aciklama):
+                continue
 
             if durum == "Teslim edildi":
                 self.satir_ekle(self.teslim_tablosu, degerler)
