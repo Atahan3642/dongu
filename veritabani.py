@@ -65,6 +65,22 @@ class VeritabaniYoneticisi:
                               (kayit_id,))
         self.baglanti.commit()
 
+    def teslim_et(self, kayit_id):
+        sonuc = self.baglanti.execute(
+            "UPDATE AtikKaydi SET durum = 'Teslim edildi', "
+            "teslim_tarihi = date('now', 'localtime') "
+            "WHERE id = ? AND durum = 'Biriktiriliyor'",
+            (kayit_id,))
+        self.baglanti.commit()
+        return sonuc.rowcount
+
+    def geri_al(self, kayit_id):
+        self.baglanti.execute(
+            "UPDATE AtikKaydi SET durum = 'Biriktiriliyor', "
+            "teslim_tarihi = NULL "
+            "WHERE id = ? AND durum = 'Teslim edildi'",
+            (kayit_id,))
+        self.baglanti.commit()
 
 if __name__ == "__main__":
     db = VeritabaniYoneticisi()
