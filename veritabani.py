@@ -53,6 +53,13 @@ class VeritabaniYoneticisi:
              kayit.durum, kayit.teslim_tarihi, kayit.aciklama))
         self.baglanti.commit()
 
+    def kayitlari_getir(self):
+        return self.baglanti.execute(
+            "SELECT k.id, k.kayit_tarihi, t.ad, k.miktar_gram, "
+            "k.durum, k.teslim_tarihi, k.aciklama "
+            "FROM AtikKaydi k JOIN AtikTuru t ON k.tur_id = t.id "
+            "ORDER BY k.kayit_tarihi DESC").fetchall()
+
 
 if __name__ == "__main__":
     db = VeritabaniYoneticisi()
