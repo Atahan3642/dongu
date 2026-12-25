@@ -60,6 +60,11 @@ class VeritabaniYoneticisi:
             "FROM AtikKaydi k JOIN AtikTuru t ON k.tur_id = t.id "
             "ORDER BY k.kayit_tarihi DESC").fetchall()
 
+    def kayit_sil(self, kayit_id):
+        self.baglanti.execute("DELETE FROM AtikKaydi WHERE id = ?",
+                              (kayit_id,))
+        self.baglanti.commit()
+
 
 if __name__ == "__main__":
     db = VeritabaniYoneticisi()
