@@ -95,6 +95,17 @@ class VeritabaniYoneticisi:
             (yil, ay, hedef_gram, hedef_gram))
         self.baglanti.commit()
 
+    def kayit_guncelle(self, kayit_id, kayit):
+        kayit.dogrula()
+        self.baglanti.execute(
+            "UPDATE AtikKaydi SET "
+            "tur_id = (SELECT id FROM AtikTuru WHERE ad = ?), "
+            "miktar_gram = ?, kayit_tarihi = ?, durum = ?, "
+            "teslim_tarihi = ?, aciklama = ? WHERE id = ?",
+            (kayit.tur, kayit.miktar_gram, kayit.kayit_tarihi,
+             kayit.durum, kayit.teslim_tarihi, kayit.aciklama, kayit_id))
+        self.baglanti.commit()
+
 if __name__ == "__main__":
     db = VeritabaniYoneticisi()
     for satir in db.baglanti.execute("SELECT * FROM AtikTuru"):

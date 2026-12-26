@@ -1,9 +1,10 @@
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 from PyQt6.QtCore import QDate
-from PyQt6.QtWidgets import (QDateEdit, QInputDialog, QLabel, QPushButton,
-                             QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QDateEdit, QFileDialog, QInputDialog, QLabel,
+                             QMessageBox, QPushButton, QVBoxLayout, QWidget)
 
+from filtre import Filtre
 from rapor_servisi import RaporServisi
 from veritabani import VeritabaniYoneticisi
 
@@ -20,6 +21,8 @@ class Raporlar(QWidget):
         hedef_butonu = QPushButton("Hedefi Düzenle")
         self.sekil = Figure()
         self.grafik = FigureCanvasQTAgg(self.sekil)
+        self.filtre = Filtre(lambda: None)
+        csv_butonu = QPushButton("CSV Dışa Aktar")
 
         yerlesim = QVBoxLayout(self)
         yerlesim.addWidget(self.ay)
@@ -27,17 +30,42 @@ class Raporlar(QWidget):
         yerlesim.addWidget(hedef_butonu)
         yerlesim.addWidget(self.grafik, 1)
         yerlesim.addWidget(self.karsilastirma)
+        yerlesim.addWidget(QLabel("CSV için filtre"))
+        yerlesim.addWidget(self.filtre)
+        yerlesim.addWidget(csv_butonu)
 
         hedef_butonu.clicked.connect(self.hedef_duzenle)
+        csv_butonu.clicked.connect(self.csv_aktar)
         self.ay.dateChanged.connect(lambda: self.yenile())
         self.yenile()
+
+    def csv_aktar(self):
+        secilenler = []
+        for kayit in self.db.kayitlari_getir():
+            _, tarih, tur, _, durum, _, aciklama = kayit
+            if self.filtre.uyuyor_mu(tarih, tur, durum, aciklama):
+                secilenler.append(kayit)
+
+        yol, _ = QFileDialog.getSaveFileName(
+            self, "CSV Kaydet", "atik_kayitlari.csv", "CSV (*.csv)")
+        if not yol:
+            return
+
+        try:
+            self.servis.csv_yaz(yol, secilenler)
+            QMessageBox.information(
+                self, "Döngü", f"{len(secilenler)} kayıt aktarıldı.")
+        except OSError:
+            QMessageBox.warning(
+                self, "Döngü",
+                "Dosya yazılamadı. Dosya Excel'de açıksa kapatın.")
 
     def hedef_duzenle(self):
         tarih = self.ay.date()
         mevcut = self.db.hedef_getir(tarih.year(), tarih.month())
         kg, tamam = QInputDialog.getDouble(
             self, "Aylık Hedef", "Teslim hedefi (kg):",
-            mevcut / 1000 if mevcut else 10, 0.001, 999999999, 3)
+            mevcut / 1000 if mevcut else 10, 0.001, 9999999, 3)
         if tamam:
             self.db.hedef_kaydet(tarih.year(), tarih.month(),
                                  round(kg * 1000))
