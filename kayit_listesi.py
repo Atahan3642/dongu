@@ -45,6 +45,9 @@ class KayitListesi(QWidget):
              "Durum", "Teslim tarihi", "Açıklama"])
         tablo.setColumnWidth(0, 30)
         tablo.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        baslik = tablo.horizontalHeader()
+        baslik.setSectionResizeMode(baslik.ResizeMode.ResizeToContents)
+        baslik.setStretchLastSection(True)
         return tablo
 
     def satir_ekle(self, tablo, degerler):
