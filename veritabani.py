@@ -88,6 +88,13 @@ class VeritabaniYoneticisi:
             (yil, ay)).fetchone()
         return satir[0] if satir else None
 
+    def hedef_kaydet(self, yil, ay, hedef_gram):
+        self.baglanti.execute(
+            "INSERT INTO AylikHedef (yil, ay, hedef_gram) VALUES (?, ?, ?) "
+            "ON CONFLICT (yil, ay) DO UPDATE SET hedef_gram = ?",
+            (yil, ay, hedef_gram, hedef_gram))
+        self.baglanti.commit()
+
 if __name__ == "__main__":
     db = VeritabaniYoneticisi()
     for satir in db.baglanti.execute("SELECT * FROM AtikTuru"):
