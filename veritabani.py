@@ -82,6 +82,12 @@ class VeritabaniYoneticisi:
             (kayit_id,))
         self.baglanti.commit()
 
+    def hedef_getir(self, yil, ay):
+        satir = self.baglanti.execute(
+            "SELECT hedef_gram FROM AylikHedef WHERE yil = ? AND ay = ?",
+            (yil, ay)).fetchone()
+        return satir[0] if satir else None
+
 if __name__ == "__main__":
     db = VeritabaniYoneticisi()
     for satir in db.baglanti.execute("SELECT * FROM AtikTuru"):
