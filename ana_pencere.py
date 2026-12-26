@@ -1,9 +1,10 @@
-from PyQt6.QtWidgets import (QHBoxLayout, QLabel, QListWidget,
-                             QMainWindow, QStackedWidget, QWidget)
+from PyQt6.QtWidgets import (QHBoxLayout, QListWidget, QMainWindow,
+                             QStackedWidget, QWidget)
 
 from ana_panel import AnaPanel
 from kayit_formu import KayitFormu
 from kayit_listesi import KayitListesi
+from raporlar import Raporlar
 
 
 class AnaPencere(QMainWindow):
@@ -23,11 +24,13 @@ class AnaPencere(QMainWindow):
         liste = KayitListesi()
         sayfalar.addWidget(liste)
         sayfalar.addWidget(KayitFormu())
-        sayfalar.addWidget(QLabel("Raporlar ve Hedef ekranı"))
+        raporlar = Raporlar()
+        sayfalar.addWidget(raporlar)
 
         menu.currentRowChanged.connect(sayfalar.setCurrentIndex)
         menu.currentRowChanged.connect(panel.yenile)
         menu.currentRowChanged.connect(liste.yenile)
+        menu.currentRowChanged.connect(raporlar.yenile)
         menu.setCurrentRow(0)
 
         yerlesim = QHBoxLayout()
