@@ -23,7 +23,8 @@ class AnaPencere(QMainWindow):
         sayfalar.addWidget(panel)
         liste = KayitListesi()
         sayfalar.addWidget(liste)
-        sayfalar.addWidget(KayitFormu())
+        form = KayitFormu()
+        sayfalar.addWidget(form)
         raporlar = Raporlar()
         sayfalar.addWidget(raporlar)
 
@@ -31,6 +32,12 @@ class AnaPencere(QMainWindow):
         menu.currentRowChanged.connect(panel.yenile)
         menu.currentRowChanged.connect(liste.yenile)
         menu.currentRowChanged.connect(raporlar.yenile)
+        def duzenlemeye_gec(kayit_id):
+            form.duzenle(kayit_id)
+            menu.setCurrentRow(2)
+
+        liste.duzenle_istegi = duzenlemeye_gec
+        form.bitince = lambda: menu.setCurrentRow(1)
         menu.setCurrentRow(0)
 
         yerlesim = QHBoxLayout()

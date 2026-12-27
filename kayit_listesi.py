@@ -12,6 +12,7 @@ class KayitListesi(QWidget):
     def __init__(self):
         super().__init__()
         self.db = VeritabaniYoneticisi()
+        self.duzenle_istegi = None
         self.filtre = Filtre(self.yenile)
 
         self.tablo = self.tablo_olustur()
@@ -34,6 +35,9 @@ class KayitListesi(QWidget):
         yerlesim.addWidget(QLabel("Teslim Edilenler"))
         yerlesim.addWidget(self.teslim_tablosu)
         yerlesim.addWidget(teslim_sil_butonu)
+        duzenle_butonu = QPushButton("Düzenle")
+        duzenle_butonu.clicked.connect(self.duzenle)
+        yerlesim.addWidget(duzenle_butonu)
 
         self.yenile()
 
@@ -117,3 +121,16 @@ class KayitListesi(QWidget):
             for kayit_id in secilenler:
                 self.db.kayit_sil(kayit_id)
             self.yenile()
+
+    def duzenle(self):
+        secilenler = []
+        for tablo, idler in [(self.tablo, self.idler),
+                             (self.teslim_tablosu, self.teslim_idler)]:
+            for satir, kayit_id in enumerate(idler):
+                if tablo.item(satir, 0).checkState() == Qt.CheckState.Checked:
+                    secilenler.append(kayit_id)
+
+        if len(secilenler) != 1:
+            QMessageBox.warning(self, "Döngü", "Tek bir kayıt işaretleyin.")
+            return
+        self.duzenle_istegi(secilenler[0])
