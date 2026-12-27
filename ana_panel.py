@@ -1,40 +1,34 @@
+from pathlib import Path
+
+from PyQt6 import uic
 from PyQt6.QtCore import QDate, QLocale
-from PyQt6.QtWidgets import (QDateEdit, QFrame, QHBoxLayout, QHeaderView,
-                             QLabel, QProgressBar, QTableWidget,
-                             QTableWidgetItem, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QHeaderView, QTableWidget, QTableWidgetItem,
+                             QWidget)
 
 from rapor_servisi import RaporServisi
 from veritabani import VeritabaniYoneticisi
 
 KART_STILI = """
-QFrame#kart { background: white; border: 1px solid #C5D5CC;
-              border-radius: 8px; }
-QFrame#kart QLabel { background: transparent; }
+QGroupBox { background: white; border: 1px solid #C5D5CC;
+            border-radius: 8px; padding-top: 26px; }
+QGroupBox::title { subcontrol-origin: border; left: 10px; top: 8px; }
+QGroupBox QLabel { background: transparent; font-size: 24px;
+                   font-weight: bold; }
 """
 
 
 class AnaPanel(QWidget):
     def __init__(self):
         super().__init__()
+        uic.loadUi(Path(__file__).with_name("ana_panel.ui"), self)
+        self.setStyleSheet(KART_STILI)
+
         self.db = VeritabaniYoneticisi()
         self.servis = RaporServisi(self.db)
         self.turkce = QLocale(QLocale.Language.Turkish,
                               QLocale.Country.Turkey)
-        self.setStyleSheet(KART_STILI)
 
-        self.donem = QLabel()
-        self.donem.setStyleSheet("font-size: 20px; font-weight: bold;")
-        self.ay = QDateEdit(QDate.currentDate())
-
-        kartlar = QHBoxLayout()
-        self.toplam = self.kart_ekle(kartlar, "Toplam atık")
-        self.teslim = self.kart_ekle(kartlar, "Bu ay teslim edilen")
-        self.oran = self.kart_ekle(kartlar, "Teslim oranı")
-
-        self.hedef = QLabel()
-        self.cubuk = QProgressBar()
-
-        self.son_kayitlar = QTableWidget(0, 4)
+        self.son_kayitlar.setColumnCount(4)
         self.son_kayitlar.setHorizontalHeaderLabels(
             ["Tarih", "Atık türü", "Miktar", "Durum"])
         self.son_kayitlar.horizontalHeader().setSectionResizeMode(
@@ -42,27 +36,9 @@ class AnaPanel(QWidget):
         self.son_kayitlar.setEditTriggers(
             QTableWidget.EditTrigger.NoEditTriggers)
 
-        yerlesim = QVBoxLayout(self)
-        yerlesim.addWidget(self.donem)
-        yerlesim.addWidget(self.ay)
-        yerlesim.addLayout(kartlar)
-        yerlesim.addWidget(self.hedef)
-        yerlesim.addWidget(self.cubuk)
-        yerlesim.addWidget(QLabel("Son kayıtlar"))
-        yerlesim.addWidget(self.son_kayitlar)
-
+        self.ay.setDate(QDate.currentDate())
         self.ay.dateChanged.connect(lambda: self.yenile())
         self.yenile()
-
-    def kart_ekle(self, satir, baslik):
-        kart = QFrame(objectName="kart")
-        ic = QVBoxLayout(kart)
-        deger = QLabel()
-        deger.setStyleSheet("font-size: 24px; font-weight: bold;")
-        ic.addWidget(QLabel(baslik))
-        ic.addWidget(deger)
-        satir.addWidget(kart)
-        return deger
 
     def yenile(self):
         tarih = self.ay.date()
@@ -78,7 +54,7 @@ class AnaPanel(QWidget):
             yuzde = ozet["ayda_teslim"] * 100 / ozet["hedef"]
             self.hedef.setText(
                 f"Aylık hedef: {ozet['hedef'] / 1000:.2f} kg (%{yuzde:.0f})")
-            self.cubuk.setValue(min(int(yuzde), 100))
+            self.cubuk.setValue(min(round(yuzde), 100))
         else:
             self.hedef.setText("Hedef belirlenmedi")
             self.cubuk.setValue(0)
