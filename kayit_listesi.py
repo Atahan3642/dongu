@@ -115,3 +115,9 @@ class KayitListesi(QWidget):
             QMessageBox.warning(self, "Döngü", "Tek bir kayıt işaretleyin.")
             return
         self.duzenle_istegi(secilenler[0])
+
+    def sec(self, kayit_id):
+        for tablo, idler in [(self.tablo, self.idler),
+                             (self.teslim_tablosu, self.teslim_idler)]:
+            if kayit_id in idler:
+                tablo.selectRow(idler.index(kayit_id))

@@ -33,3 +33,9 @@ class AnaPencere(QMainWindow):
         liste.duzenle_istegi = duzenlemeye_gec
         form.bitince = lambda: self.menu.setCurrentRow(1)
         self.menu.setCurrentRow(0)
+
+        def listeye_git(kayit_id):
+            self.menu.setCurrentRow(1)
+            liste.sec(kayit_id)
+
+        panel.listeye_git = listeye_git
