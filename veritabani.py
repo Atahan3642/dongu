@@ -35,6 +35,28 @@ class VeritabaniYoneticisi:
         self.baglanti.executemany(
             "INSERT OR IGNORE INTO AtikTuru (ad, geri_donusume_uygun) "
             "VALUES (?, ?)", turler)
+        sutunlar = [s[1] for s in
+                    self.baglanti.execute("PRAGMA table_info(AtikKaydi)")]
+        if "son_degisiklik" not in sutunlar:
+            self.baglanti.execute(
+                "ALTER TABLE AtikKaydi ADD COLUMN son_degisiklik TEXT")
+        self.baglanti.executescript("""
+            CREATE TRIGGER IF NOT EXISTS kayit_eklendi
+            AFTER INSERT ON AtikKaydi
+            BEGIN
+                UPDATE AtikKaydi SET son_degisiklik =
+                    strftime('%Y-%m-%d %H:%M:%f', 'now', 'localtime')
+                WHERE id = NEW.id;
+            END;
+            CREATE TRIGGER IF NOT EXISTS kayit_degisti
+            AFTER UPDATE OF tur_id, miktar_gram, kayit_tarihi, durum,
+                            teslim_tarihi, aciklama ON AtikKaydi
+            BEGIN
+                UPDATE AtikKaydi SET son_degisiklik =
+                    strftime('%Y-%m-%d %H:%M:%f', 'now', 'localtime')
+                WHERE id = NEW.id;
+            END;
+        """)
         self.baglanti.commit()
 
     def uygun_mu(self, tur):
@@ -105,6 +127,13 @@ class VeritabaniYoneticisi:
             (kayit.tur, kayit.miktar_gram, kayit.kayit_tarihi,
              kayit.durum, kayit.teslim_tarihi, kayit.aciklama, kayit_id))
         self.baglanti.commit()
+
+    def son_degisenler(self):
+        return self.baglanti.execute(
+            "SELECT k.id, k.kayit_tarihi, t.ad, k.miktar_gram, "
+            "k.durum, k.teslim_tarihi, k.aciklama "
+            "FROM AtikKaydi k JOIN AtikTuru t ON k.tur_id = t.id "
+            "ORDER BY k.son_degisiklik DESC, k.id DESC LIMIT 5").fetchall()
 
 if __name__ == "__main__":
     db = VeritabaniYoneticisi()

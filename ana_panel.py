@@ -83,7 +83,7 @@ class AnaPanel(QWidget):
             self.hedef.setText("Hedef belirlenmedi")
             self.cubuk.setValue(0)
 
-        kayitlar = self.db.kayitlari_getir()[:5]
+        kayitlar = self.db.son_degisenler()
         self.son_kayitlar.setRowCount(len(kayitlar))
         for satir, kayit in enumerate(kayitlar):
             _, gun, tur, gram, durum, _, _ = kayit
