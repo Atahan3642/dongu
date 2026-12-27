@@ -1,62 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>Form</class>
- <widget class="QWidget" name="Form">
-  <property name="geometry">
-   <rect>
-    <x>0</x>
-    <y>0</y>
-    <width>359</width>
-    <height>631</height>
-   </rect>
+ <class>KayitListesi</class>
+ <widget class="QWidget" name="KayitListesi">
+  <property name="styleSheet">
+   <string notr="true">QFrame#filtre_karti { background: white; border: 1px solid #D5DEDA; border-radius: 8px; }
+QFrame#filtre_karti QLabel { background: transparent; }
+QLabel#sayfa_basligi { font-size: 22px; font-weight: bold; }
+QLabel#b1, QLabel#b2 { font-weight: bold; }
+QPushButton#duzenle_butonu, QPushButton#sil_butonu, QPushButton#teslim_butonu { background: white; color: #1F2D27; border: 1px solid #C5D5CC; }</string>
   </property>
-  <property name="windowTitle">
-   <string>Form</string>
-  </property>
-  <layout class="QVBoxLayout" name="verticalLayout">
-   <item>
-    <widget class="QLabel" name="label">
-     <property name="text">
-      <string>Bekleyen Kayıtlar</string>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="QTableWidget" name="tablo"/>
-   </item>
-   <item>
-    <widget class="QPushButton" name="sil_butonu">
-     <property name="text">
-      <string>Sil</string>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="QLabel" name="label_2">
-     <property name="text">
-      <string>Teslim Edilenler</string>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="QTableWidget" name="teslim_tablosu"/>
-   </item>
-   <item>
-    <widget class="QPushButton" name="teslim_sil_butonu">
-     <property name="text">
-      <string>Teslim Edilenlerden Sil</string>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="QPushButton" name="duzenle_butonu">
-     <property name="text">
-      <string>Düzenle</string>
-     </property>
-    </widget>
-   </item>
+  <layout class="QVBoxLayout" name="ana">
+   <item><widget class="QLabel" name="sayfa_basligi"><property name="text"><string>Atık Kayıtları</string></property></widget></item>
+   <item><widget class="QFrame" name="filtre_karti"><layout class="QVBoxLayout" name="v">
+    <item><layout class="QHBoxLayout" name="s1">
+     <item><widget class="QLineEdit" name="arama"><property name="placeholderText"><string>Ara: açıklama...</string></property></widget></item>
+     <item><widget class="QPushButton" name="filtrele_butonu"><property name="text"><string>Filtrele</string></property></widget></item>
+    </layout></item>
+    <item><layout class="QHBoxLayout" name="s2">
+     <item><widget class="QLabel" name="f1"><property name="text"><string>Tür:</string></property></widget></item>
+     <item><widget class="QComboBox" name="tur">
+      <item><property name="text"><string>Tümü</string></property></item>
+      <item><property name="text"><string>Kağıt / karton</string></property></item>
+      <item><property name="text"><string>Plastik</string></property></item>
+      <item><property name="text"><string>Cam</string></property></item>
+      <item><property name="text"><string>Metal</string></property></item>
+      <item><property name="text"><string>Organik</string></property></item>
+      <item><property name="text"><string>Diğer</string></property></item>
+     </widget></item>
+     <item><widget class="QLabel" name="f2"><property name="text"><string>Durum:</string></property></widget></item>
+     <item><widget class="QComboBox" name="durum">
+      <item><property name="text"><string>Tümü</string></property></item>
+      <item><property name="text"><string>Biriktiriliyor</string></property></item>
+      <item><property name="text"><string>Teslim edildi</string></property></item>
+      <item><property name="text"><string>Geri dönüştürülemez</string></property></item>
+     </widget></item>
+     <item><widget class="QLabel" name="f3"><property name="text"><string>Tarih:</string></property></widget></item>
+     <item><widget class="QDateEdit" name="baslangic"/></item>
+     <item><widget class="QDateEdit" name="bitis"/></item>
+     <item><spacer name="s_bosluk"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+    </layout></item>
+   </layout></widget></item>
+   <item><widget class="QLabel" name="b1"><property name="text"><string>Bekleyen Kayıtlar</string></property></widget></item>
+   <item><widget class="QTableWidget" name="tablo"/></item>
+   <item><widget class="QLabel" name="b2"><property name="text"><string>Teslim Edilenler</string></property></widget></item>
+   <item><widget class="QTableWidget" name="teslim_tablosu"/></item>
+   <item><widget class="QLabel" name="sayac"/></item>
+   <item><layout class="QHBoxLayout" name="butonlar">
+    <item><widget class="QPushButton" name="yeni_butonu"><property name="text"><string>Yeni kayıt</string></property></widget></item>
+    <item><widget class="QPushButton" name="duzenle_butonu"><property name="text"><string>Düzenle</string></property></widget></item>
+    <item><widget class="QPushButton" name="sil_butonu"><property name="text"><string>Sil</string></property></widget></item>
+    <item><widget class="QPushButton" name="teslim_butonu"><property name="text"><string>Teslim edildi</string></property></widget></item>
+    <item><spacer name="b_bosluk"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+   </layout></item>
   </layout>
  </widget>
- <resources/>
- <connections/>
 </ui>

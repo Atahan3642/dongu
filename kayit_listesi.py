@@ -1,12 +1,10 @@
 from pathlib import Path
 
 from PyQt6 import uic
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QCursor
-from PyQt6.QtWidgets import (QMenu, QMessageBox, QTableWidget,
-                             QTableWidgetItem, QWidget)
+from PyQt6.QtCore import QDate, Qt
+from PyQt6.QtWidgets import (QMessageBox, QTableWidget, QTableWidgetItem, QWidget)
 
-from filtre import Filtre
+from filtre import kucult
 from veritabani import VeritabaniYoneticisi
 
 
@@ -14,91 +12,110 @@ class KayitListesi(QWidget):
     def __init__(self):
         super().__init__()
         uic.loadUi(Path(__file__).with_name("kayit_listesi.ui"), self)
-
         self.db = VeritabaniYoneticisi()
         self.duzenle_istegi = None
-        self.filtre = Filtre(self.yenile)
-        self.layout().insertWidget(0, self.filtre)
+        self.yeni_istegi = None
+        self.baslangic.setDate(QDate(2020, 1, 1))
+        self.bitis.setDate(QDate.currentDate())
 
-        self.tabloyu_hazirla(self.tablo)
-        self.tabloyu_hazirla(self.teslim_tablosu)
+        for tablo in [self.tablo, self.teslim_tablosu]:
+            self.tabloyu_hazirla(tablo)
+            tablo.itemChanged.connect(lambda: self.sayaci_yaz())
 
-        self.tablo.cellClicked.connect(self.bekleyen_menusu)
-        self.teslim_tablosu.cellClicked.connect(self.teslim_menusu)
-        self.sil_butonu.clicked.connect(
-            lambda: self.sil(self.tablo, self.idler))
-        self.teslim_sil_butonu.clicked.connect(
-            lambda: self.sil(self.teslim_tablosu, self.teslim_idler))
+        self.filtrele_butonu.clicked.connect(lambda: self.yenile())
+        self.arama.returnPressed.connect(self.yenile)
+        self.yeni_butonu.clicked.connect(lambda: self.yeni_istegi())
         self.duzenle_butonu.clicked.connect(self.duzenle)
-
+        self.sil_butonu.clicked.connect(self.sil)
+        self.teslim_butonu.clicked.connect(self.teslim_et)
         self.yenile()
 
     def tabloyu_hazirla(self, tablo):
         tablo.setColumnCount(7)
         tablo.setHorizontalHeaderLabels(
-            ["", "Kayıt tarihi", "Atık türü", "Miktar (kg)",
+            ["", "Kayıt tarihi", "Atık türü", "Miktar",
              "Durum", "Teslim tarihi", "Açıklama"])
+        tablo.verticalHeader().hide()
         tablo.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         baslik = tablo.horizontalHeader()
         baslik.setSectionResizeMode(baslik.ResizeMode.ResizeToContents)
         baslik.setStretchLastSection(True)
 
-    def satir_ekle(self, tablo, degerler):
-        satir = tablo.rowCount()
-        tablo.insertRow(satir)
-        kutucuk = QTableWidgetItem()
-        kutucuk.setCheckState(Qt.CheckState.Unchecked)
-        tablo.setItem(satir, 0, kutucuk)
-        for sutun, deger in enumerate(degerler, start=1):
-            tablo.setItem(satir, sutun, QTableWidgetItem(deger))
+    def tarih_yaz(self, tarih):
+        if not tarih:
+            return ""
+        return QDate.fromString(tarih, "yyyy-MM-dd").toString("dd.MM.yyyy")
+
+    def uyuyor_mu(self, tarih, tur, durum, aciklama):
+        ilk = self.baslangic.date().toString("yyyy-MM-dd")
+        son = self.bitis.date().toString("yyyy-MM-dd")
+        return (self.tur.currentText() in ("Tümü", tur)
+                and self.durum.currentText() in ("Tümü", durum)
+                and ilk <= tarih <= son
+                and kucult(self.arama.text()) in kucult(aciklama or ""))
 
     def yenile(self):
-        self.tablo.setRowCount(0)
-        self.teslim_tablosu.setRowCount(0)
         self.idler = []
         self.teslim_idler = []
+        for tablo in [self.tablo, self.teslim_tablosu]:
+            tablo.blockSignals(True)
+            tablo.setRowCount(0)
 
         for kayit in self.db.kayitlari_getir():
             kayit_id, tarih, tur, gram, durum, teslim, aciklama = kayit
-            if not self.filtre.uyuyor_mu(tarih, tur, durum, aciklama):
+            if not self.uyuyor_mu(tarih, tur, durum, aciklama):
                 continue
-            degerler = [tarih, tur, f"{gram / 1000:.3f}", durum,
-                        teslim or "", aciklama]
             if durum == "Teslim edildi":
-                self.satir_ekle(self.teslim_tablosu, degerler)
-                self.teslim_idler.append(kayit_id)
+                tablo, idler = self.teslim_tablosu, self.teslim_idler
             else:
-                self.satir_ekle(self.tablo, degerler)
-                self.idler.append(kayit_id)
+                tablo, idler = self.tablo, self.idler
 
-    def bekleyen_menusu(self, satir, sutun):
-        if sutun != 4:
-            return
-        if self.tablo.item(satir, sutun).text() != "Biriktiriliyor":
-            return
-        menu = QMenu(self)
-        menu.addAction("Teslim edildi")
-        if menu.exec(QCursor.pos()):
-            self.db.teslim_et(self.idler[satir])
-            self.yenile()
+            satir = tablo.rowCount()
+            tablo.insertRow(satir)
+            kutucuk = QTableWidgetItem()
+            kutucuk.setCheckState(Qt.CheckState.Unchecked)
+            tablo.setItem(satir, 0, kutucuk)
+            miktar = f"{gram / 1000:.2f} kg".replace(".", ",")
+            degerler = [self.tarih_yaz(tarih), tur, miktar, durum,
+                        self.tarih_yaz(teslim), aciklama]
+            for sutun, deger in enumerate(degerler, start=1):
+                tablo.setItem(satir, sutun, QTableWidgetItem(deger))
+            idler.append(kayit_id)
 
-    def teslim_menusu(self, satir, sutun):
-        if sutun != 4:
-            return
-        menu = QMenu(self)
-        menu.addAction("Biriktiriliyor")
-        if menu.exec(QCursor.pos()):
-            self.db.geri_al(self.teslim_idler[satir])
-            self.yenile()
+        for tablo in [self.tablo, self.teslim_tablosu]:
+            tablo.blockSignals(False)
+        self.sayaci_yaz()
 
-    def isaretliler(self, tablo, idler):
-        return [kayit_id for satir, kayit_id in enumerate(idler)
-                if tablo.item(satir, 0).checkState() == Qt.CheckState.Checked]
+    def isaretliler(self):
+        secilenler = []
+        for tablo, idler in [(self.tablo, self.idler),
+                             (self.teslim_tablosu, self.teslim_idler)]:
+            for satir, kayit_id in enumerate(idler):
+                if tablo.item(satir, 0).checkState() == Qt.CheckState.Checked:
+                    secilenler.append(kayit_id)
+        return secilenler
 
-    def sil(self, tablo, idler):
-        secilenler = self.isaretliler(tablo, idler)
+    def sayaci_yaz(self):
+        toplam = len(self.idler) + len(self.teslim_idler)
+        self.sayac.setText(f"Seçili kayıt: {len(self.isaretliler())}   |   "
+                           f"Filtre sonucu: {toplam} kayıt")
+
+    def secim_al(self):
+        secilenler = self.isaretliler()
         if not secilenler:
             QMessageBox.warning(self, "Döngü", "Önce kutucuğu işaretleyin.")
+        return secilenler
+
+    def duzenle(self):
+        secilenler = self.secim_al()
+        if len(secilenler) == 1:
+            self.duzenle_istegi(secilenler[0])
+        elif secilenler:
+            QMessageBox.warning(self, "Döngü", "Tek bir kayıt işaretleyin.")
+
+    def sil(self):
+        secilenler = self.secim_al()
+        if not secilenler:
             return
         cevap = QMessageBox.question(
             self, "Döngü", f"{len(secilenler)} kayıt silinsin mi?")
@@ -107,14 +124,13 @@ class KayitListesi(QWidget):
                 self.db.kayit_sil(kayit_id)
             self.yenile()
 
-    def duzenle(self):
-        secilenler = (self.isaretliler(self.tablo, self.idler)
-                      + self.isaretliler(self.teslim_tablosu,
-                                         self.teslim_idler))
-        if len(secilenler) != 1:
-            QMessageBox.warning(self, "Döngü", "Tek bir kayıt işaretleyin.")
+    def teslim_et(self):
+        secilenler = self.secim_al()
+        if not secilenler:
             return
-        self.duzenle_istegi(secilenler[0])
+        sayi = sum(self.db.teslim_et(kayit_id) for kayit_id in secilenler)
+        QMessageBox.information(self, "Döngü", f"{sayi} kayıt teslim edildi.")
+        self.yenile()
 
     def sec(self, kayit_id):
         for tablo, idler in [(self.tablo, self.idler),
