@@ -23,8 +23,7 @@ class KayitFormu(QWidget):
         self.durum.addItems(["Biriktiriliyor", "Teslim edildi",
                              "Geri dönüştürülemez"])
         self.miktar.setDecimals(3)
-        self.miktar.setMaximum(9999999999999)
-        self.miktar.setSuffix(" kg")
+        self.miktar.setMaximum(9999999)
         self.kayit_tarihi.setMaximumDate(QDate.currentDate())
         self.teslim_tarihi.setMaximumDate(QDate.currentDate())
 
@@ -38,7 +37,7 @@ class KayitFormu(QWidget):
 
     def temizle(self):
         self.kayit_id = None
-        self.baslik.setText("Yeni kayıt")
+        self.baslik.setText("Kayıt Formu")
         self.tur.setCurrentIndex(-1)
         self.miktar.setValue(0)
         self.kayit_tarihi.setDate(QDate.currentDate())

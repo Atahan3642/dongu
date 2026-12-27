@@ -2,121 +2,54 @@
 <ui version="4.0">
  <class>Form</class>
  <widget class="QWidget" name="Form">
-  <property name="geometry">
-   <rect>
-    <x>0</x>
-    <y>0</y>
-    <width>400</width>
-    <height>300</height>
-   </rect>
+  <property name="styleSheet">
+   <string notr="true">QFrame#kart { background: white; border: 1px solid #D5DEDA; border-radius: 8px; }
+QFrame#kart QLabel { background: transparent; font-weight: bold; }
+QFrame#kart QLabel#not_yazisi { font-weight: normal; font-size: 12px; }
+QLabel#baslik { font-size: 22px; font-weight: bold; }
+QPushButton#vazgec_butonu { background: white; color: #1F2D27; border: 1px solid #C5D5CC; }</string>
   </property>
-  <property name="windowTitle">
-   <string>Form</string>
-  </property>
-  <layout class="QVBoxLayout" name="verticalLayout">
+  <layout class="QVBoxLayout" name="ana_yerlesim">
+   <item><widget class="QLabel" name="baslik"><property name="text"><string>Kayıt Formu</string></property></widget></item>
    <item>
-    <widget class="QLabel" name="baslik">
-     <property name="styleSheet">
-      <string notr="true">font-size: 22px; font-weight: bold; color: #256347; padding-bottom: 10px;</string>
-     </property>
-     <property name="text">
-      <string>TextLabel</string>
-     </property>
+    <widget class="QFrame" name="kart">
+     <layout class="QFormLayout" name="form">
+      <property name="horizontalSpacing"><number>60</number></property>
+      <property name="verticalSpacing"><number>16</number></property>
+      <item row="0" column="0"><widget class="QLabel" name="l1"><property name="text"><string>Atık türü</string></property></widget></item>
+      <item row="0" column="1"><widget class="QComboBox" name="tur"><property name="maximumSize"><size><width>320</width><height>40</height></size></property></widget></item>
+      <item row="1" column="0"><widget class="QLabel" name="l2"><property name="text"><string>Miktar (kg)</string></property></widget></item>
+      <item row="1" column="1"><widget class="QDoubleSpinBox" name="miktar"><property name="maximumSize"><size><width>320</width><height>40</height></size></property></widget></item>
+      <item row="2" column="0"><widget class="QLabel" name="l3"><property name="text"><string>Kayıt tarihi</string></property></widget></item>
+      <item row="2" column="1"><widget class="QDateEdit" name="kayit_tarihi"><property name="maximumSize"><size><width>320</width><height>40</height></size></property></widget></item>
+      <item row="3" column="0"><widget class="QLabel" name="l4"><property name="text"><string>Durum</string></property></widget></item>
+      <item row="3" column="1"><widget class="QComboBox" name="durum"><property name="maximumSize"><size><width>320</width><height>40</height></size></property></widget></item>
+      <item row="4" column="0"><widget class="QLabel" name="l5"><property name="text"><string>Teslim tarihi</string></property></widget></item>
+      <item row="4" column="1"><widget class="QDateEdit" name="teslim_tarihi"><property name="maximumSize"><size><width>320</width><height>40</height></size></property></widget></item>
+      <item row="5" column="0"><widget class="QLabel" name="l6"><property name="text"><string>Açıklama</string></property></widget></item>
+      <item row="5" column="1"><widget class="QLineEdit" name="aciklama"><property name="maximumSize"><size><width>460</width><height>40</height></size></property></widget></item>
+      <item row="6" column="0" colspan="2"><widget class="QLabel" name="not_yazisi"><property name="text"><string>Teslim tarihi, teslim edildi durumunda zorunludur.</string></property></widget></item>
+     </layout>
     </widget>
    </item>
    <item>
-    <layout class="QFormLayout" name="formLayout">
-     <item row="0" column="0">
-      <widget class="QLabel" name="atKTRLabel">
-       <property name="text">
-        <string>Atık türü:</string>
-       </property>
-      </widget>
+    <layout class="QHBoxLayout" name="butonlar">
+     <item>
+      <spacer name="yatay_bosluk">
+       <property name="orientation"><enum>Qt::Horizontal</enum></property>
+       <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
+      </spacer>
      </item>
-     <item row="0" column="1">
-      <widget class="QComboBox" name="tur"/>
-     </item>
-     <item row="1" column="0">
-      <widget class="QLabel" name="miktarLabel">
-       <property name="text">
-        <string>Miktar:</string>
-       </property>
-      </widget>
-     </item>
-     <item row="1" column="1">
-      <widget class="QDoubleSpinBox" name="miktar"/>
-     </item>
-     <item row="2" column="0">
-      <widget class="QLabel" name="kayTTarihiLabel">
-       <property name="text">
-        <string>Kayıt tarihi:</string>
-       </property>
-      </widget>
-     </item>
-     <item row="2" column="1">
-      <widget class="QDateEdit" name="kayit_tarihi"/>
-     </item>
-     <item row="3" column="0">
-      <widget class="QLabel" name="durumLabel">
-       <property name="text">
-        <string>Durum:</string>
-       </property>
-      </widget>
-     </item>
-     <item row="3" column="1">
-      <widget class="QComboBox" name="durum"/>
-     </item>
-     <item row="4" column="0">
-      <widget class="QLabel" name="teslimTarihiLabel">
-       <property name="text">
-        <string>Teslim tarihi:</string>
-       </property>
-      </widget>
-     </item>
-     <item row="4" column="1">
-      <widget class="QDateEdit" name="teslim_tarihi"/>
-     </item>
-     <item row="5" column="0">
-      <widget class="QLabel" name="aKlamaLabel">
-       <property name="text">
-        <string>Açıklama:</string>
-       </property>
-      </widget>
-     </item>
-     <item row="5" column="1">
-      <widget class="QLineEdit" name="aciklama"/>
-     </item>
+     <item><widget class="QPushButton" name="kaydet_butonu"><property name="text"><string>Kaydet</string></property></widget></item>
+     <item><widget class="QPushButton" name="vazgec_butonu"><property name="text"><string>Vazgeç</string></property></widget></item>
     </layout>
    </item>
    <item>
-    <widget class="QPushButton" name="kaydet_butonu">
-     <property name="text">
-      <string>Kaydet</string>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="QPushButton" name="vazgec_butonu">
-     <property name="text">
-      <string>Vazgeç</string>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <spacer name="verticalSpacer">
-     <property name="orientation">
-      <enum>Qt::Vertical</enum>
-     </property>
-     <property name="sizeHint" stdset="0">
-      <size>
-       <width>20</width>
-       <height>40</height>
-      </size>
-     </property>
+    <spacer name="dikey_bosluk">
+     <property name="orientation"><enum>Qt::Vertical</enum></property>
+     <property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property>
     </spacer>
    </item>
   </layout>
  </widget>
- <resources/>
- <connections/>
 </ui>

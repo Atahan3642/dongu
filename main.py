@@ -11,8 +11,8 @@ from ana_pencere import AnaPencere
 STIL = """
 QWidget { background: #F4F7F5; color: #1F2D27; font-size: 14px; }
 
-QListWidget { background: #E6EEE9; border: none; border-radius: 8px;
-              padding: 6px; }
+QListWidget { outline: 0; background: #E6EEE9; border: none;
+              border-radius: 8px; padding: 6px; }
 QListWidget::item { padding: 12px; border-radius: 6px; }
 QListWidget::item:selected { background: #256347; color: white; }
 
