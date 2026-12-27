@@ -53,11 +53,10 @@ class AnaPanel(QWidget):
         self.oran.setText(f"%{ozet['oran']:.0f}")
 
         if ozet["hedef"]:
-            yuzde = ozet["ayda_teslim"] * 100 / ozet["hedef"]
             self.hedef.setText(
                 f"Aylık hedef: {self.kg(ozet['hedef'])} teslimat "
-                f"(%{yuzde:.0f})")
-            self.cubuk.setValue(min(round(yuzde), 100))
+                f"(%{ozet['ilerleme']:.0f})")
+            self.cubuk.setValue(min(round(ozet["ilerleme"]), 100))
         else:
             self.hedef.setText("Hedef belirlenmedi")
             self.cubuk.setValue(0)

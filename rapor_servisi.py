@@ -1,5 +1,6 @@
 import csv
 
+
 class RaporServisi:
     def __init__(self, db):
         self.db = db
@@ -22,9 +23,11 @@ class RaporServisi:
                 ayda_teslim += gram
 
         oran = teslim_olan * 100 / toplam if toplam else 0
+        hedef = self.db.hedef_getir(yil, ay)
+        ilerleme = ayda_teslim * 100 / hedef if hedef else 0
         return {"toplam": toplam, "oran": oran,
                 "ayda_teslim": ayda_teslim,
-                "hedef": self.db.hedef_getir(yil, ay)}
+                "hedef": hedef, "ilerleme": ilerleme}
 
     def csv_yaz(self, dosya_yolu, kayitlar):
         with open(dosya_yolu, "w", newline="", encoding="utf-8-sig") as dosya:

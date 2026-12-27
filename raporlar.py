@@ -3,11 +3,10 @@ from pathlib import Path
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 from PyQt6 import uic
-from PyQt6.QtCore import QDate
+from PyQt6.QtCore import QDate, QLocale
 from PyQt6.QtWidgets import (QFileDialog, QInputDialog, QMessageBox,
                              QVBoxLayout, QWidget)
 
-from filtre import Filtre
 from rapor_servisi import RaporServisi
 from veritabani import VeritabaniYoneticisi
 
@@ -18,27 +17,37 @@ class Raporlar(QWidget):
         uic.loadUi(Path(__file__).with_name("raporlar.ui"), self)
         self.db = VeritabaniYoneticisi()
         self.servis = RaporServisi(self.db)
+        self.turkce = QLocale(QLocale.Language.Turkish,
+                              QLocale.Country.Turkey)
 
-        # grafik ve filtreyi Designer'da ayırdığımız boş alanlara koy
         self.sekil = Figure(layout="tight")
         self.grafik = FigureCanvasQTAgg(self.sekil)
         QVBoxLayout(self.grafik_alani).addWidget(self.grafik)
-        self.filtre = Filtre(lambda: None)
-        QVBoxLayout(self.filtre_alani).addWidget(self.filtre)
-        self.layout().setStretchFactor(self.grafik_alani, 1)
+        self.layout().setStretch(3, 1)
 
         self.hedef_butonu.clicked.connect(self.hedef_duzenle)
         self.csv_butonu.clicked.connect(self.csv_aktar)
+        self.ay.dateChanged.connect(lambda: self.ay_degisti())
         self.ay.setDate(QDate.currentDate())
-        self.ay.dateChanged.connect(lambda: self.yenile())
+        self.ay_degisti()
+
+    def kg(self, gram):
+        return self.turkce.toString(gram / 1000, "f", 2) + " kg"
+
+    def ay_degisti(self):
+        t = self.ay.date()
+        self.baslangic.setDate(QDate(t.year(), t.month(), 1))
+        self.bitis.setDate(QDate(t.year(), t.month(), t.daysInMonth()))
         self.yenile()
 
     def csv_aktar(self):
-        secilenler = []
-        for kayit in self.db.kayitlari_getir():
-            _, tarih, tur, _, durum, _, aciklama = kayit
-            if self.filtre.uyuyor_mu(tarih, tur, durum, aciklama):
-                secilenler.append(kayit)
+        ilk = self.baslangic.date().toString("yyyy-MM-dd")
+        son = self.bitis.date().toString("yyyy-MM-dd")
+        secilenler = [
+            k for k in self.db.kayitlari_getir()
+            if ilk <= k[1] <= son
+            and self.tur.currentText() in ("Tümü", k[2])
+            and self.durum.currentText() in ("Tümü", k[4])]
 
         yol, _ = QFileDialog.getSaveFileName(
             self, "CSV Kaydet", "atik_kayitlari.csv", "CSV (*.csv)")
@@ -54,50 +63,50 @@ class Raporlar(QWidget):
                 "Dosya yazılamadı. Dosya Excel'de açıksa kapatın.")
 
     def hedef_duzenle(self):
-        tarih = self.ay.date()
-        mevcut = self.db.hedef_getir(tarih.year(), tarih.month())
+        t = self.ay.date()
+        mevcut = self.db.hedef_getir(t.year(), t.month())
         kg, tamam = QInputDialog.getDouble(
             self, "Aylık Hedef", "Teslim hedefi (kg):",
             mevcut / 1000 if mevcut else 10, 0.001, 9999999, 3)
         if tamam:
-            self.db.hedef_kaydet(tarih.year(), tarih.month(),
-                                 round(kg * 1000))
+            self.db.hedef_kaydet(t.year(), t.month(), round(kg * 1000))
             self.yenile()
 
     def yenile(self):
-        tarih = self.ay.date()
-        ozet = self.servis.aylik_ozet(tarih.year(), tarih.month())
-
+        t = self.ay.date()
+        ozet = self.servis.aylik_ozet(t.year(), t.month())
         if ozet["hedef"]:
-            yuzde = ozet["ayda_teslim"] * 100 / ozet["hedef"]
-            self.hedef.setText(
-                f"Hedef: {ozet['hedef'] / 1000:.2f} kg  |  "
-                f"Gerçekleşen: {ozet['ayda_teslim'] / 1000:.2f} kg  |  "
-                f"İlerleme: %{yuzde:.0f}")
+            self.hedef.setText(f"Hedef: {self.kg(ozet['hedef'])}")
+            self.ilerleme.setText(f"İlerleme: %{ozet['ilerleme']:.0f}")
         else:
             self.hedef.setText("Hedef belirlenmedi")
+            self.ilerleme.setText("")
+        self.gerceklesen.setText(
+            f"Gerçekleşen: {self.kg(ozet['ayda_teslim'])}")
 
-        onceki = tarih.addMonths(-1)
-        eski = self.servis.aylik_ozet(onceki.year(), onceki.month())
-        self.karsilastirma.setText(
-            f"Önceki ay: {eski['toplam'] / 1000:.2f} kg toplam / "
-            f"{eski['ayda_teslim'] / 1000:.2f} kg teslim\n"
-            f"Seçili ay: {ozet['toplam'] / 1000:.2f} kg toplam / "
-            f"{ozet['ayda_teslim'] / 1000:.2f} kg teslim")
-
-        self.grafik_ciz(tarih.toString("yyyy-MM"))
+        satirlar = []
+        for gun in [t.addMonths(-1), t]:
+            o = self.servis.aylik_ozet(gun.year(), gun.month())
+            ad = self.turkce.toString(gun, "MMMM")
+            satirlar.append(f"{ad}: {self.kg(o['toplam'])} toplam / "
+                            f"{self.kg(o['ayda_teslim'])} teslim")
+        self.karsilastirma.setText("\n".join(satirlar))
+        self.grafik_ciz(t.toString("yyyy-MM"))
 
     def grafik_ciz(self, donem):
-        toplamlar = {"Kağıt / karton": 0, "Plastik": 0, "Cam": 0,
+        toplamlar = {"Kağıt": 0, "Plastik": 0, "Cam": 0,
                      "Metal": 0, "Organik": 0, "Diğer": 0}
         for kayit in self.db.kayitlari_getir():
             _, gun, tur, gram, _, _, _ = kayit
             if gun.startswith(donem):
-                toplamlar[tur] += gram / 1000
+                ad = "Kağıt" if tur == "Kağıt / karton" else tur
+                toplamlar[ad] += gram / 1000
 
         self.sekil.clear()
         eksen = self.sekil.add_subplot()
-        eksen.bar(list(toplamlar.keys()), list(toplamlar.values()),
-                  color="#4A9068")
+        sutunlar = eksen.bar(list(toplamlar.keys()),
+                             list(toplamlar.values()), color="#5A9870")
+        eksen.bar_label(sutunlar, fmt="%.1f")
         eksen.set_title("Atık türlerine göre miktar (kg)")
+        eksen.margins(y=0.15)
         self.grafik.draw()

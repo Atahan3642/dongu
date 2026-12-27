@@ -1,68 +1,253 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>Form</class>
- <widget class="QWidget" name="Form">
+ <class>Raporlar</class>
+ <widget class="QWidget" name="Raporlar">
   <property name="geometry">
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>604</width>
-    <height>554</height>
+    <width>619</width>
+    <height>440</height>
    </rect>
   </property>
-  <property name="windowTitle">
-   <string>Form</string>
+  <property name="styleSheet">
+   <string notr="true">QFrame#grafik_karti, QFrame#hedef_karti, QFrame#ay_karti { background: white; border: 1px solid #D5DEDA; border-radius: 8px; }
+QFrame#hedef_karti QLabel, QFrame#ay_karti QLabel { background: transparent; }
+QLabel#sayfa_basligi { font-size: 22px; font-weight: bold; }
+QLabel#h_baslik, QLabel#a_baslik, QLabel#ilerleme { font-weight: bold; }
+QPushButton#hedef_butonu { background: white; color: #1F2D27; border: 1px solid #C5D5CC; }</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout">
+  <layout class="QVBoxLayout" name="ana">
    <item>
-    <widget class="QDateEdit" name="ay"/>
-   </item>
-   <item>
-    <widget class="QLabel" name="hedef">
+    <widget class="QLabel" name="sayfa_basligi">
      <property name="text">
-      <string>TextLabel</string>
+      <string>Raporlar ve Hedef</string>
      </property>
     </widget>
    </item>
    <item>
-    <widget class="QPushButton" name="hedef_butonu">
-     <property name="text">
-      <string>Hedefi Düzenle</string>
-     </property>
-    </widget>
+    <layout class="QHBoxLayout" name="s1">
+     <item>
+      <widget class="QLabel" name="f1">
+       <property name="text">
+        <string>Dönem:</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QDateEdit" name="ay"/>
+     </item>
+     <item>
+      <spacer name="bosluk">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="csv_butonu">
+       <property name="text">
+        <string>CSV dışa aktar</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
    <item>
-    <widget class="QWidget" name="grafik_alani" native="true">
-     <property name="minimumSize">
-      <size>
-       <width>0</width>
-       <height>220</height>
-      </size>
-     </property>
-    </widget>
+    <layout class="QHBoxLayout" name="s2">
+     <item>
+      <widget class="QLabel" name="f2">
+       <property name="text">
+        <string>CSV filtresi - Tür:</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="tur">
+       <item>
+        <property name="text">
+         <string>Tümü</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Kağıt / karton</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Plastik</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Cam</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Metal</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Organik</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Diğer</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="f3">
+       <property name="text">
+        <string>Durum:</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="durum">
+       <item>
+        <property name="text">
+         <string>Tümü</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Biriktiriliyor</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Teslim edildi</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Geri dönüştürülemez</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="f4">
+       <property name="text">
+        <string>Tarih:</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QDateEdit" name="baslangic"/>
+     </item>
+     <item>
+      <widget class="QDateEdit" name="bitis"/>
+     </item>
+     <item>
+      <spacer name="horizontalSpacer">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
    </item>
    <item>
-    <widget class="QLabel" name="karsilastirma">
-     <property name="text">
-      <string>TextLabel</string>
-     </property>
-    </widget>
+    <layout class="QHBoxLayout" name="orta">
+     <item>
+      <widget class="QFrame" name="grafik_karti">
+       <layout class="QVBoxLayout" name="v1">
+        <item>
+         <widget class="QWidget" name="grafik_alani" native="true">
+          <property name="minimumSize">
+           <size>
+            <width>420</width>
+            <height>250</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QFrame" name="hedef_karti">
+       <property name="maximumSize">
+        <size>
+         <width>240</width>
+         <height>16777215</height>
+        </size>
+       </property>
+       <layout class="QVBoxLayout" name="v2">
+        <item>
+         <widget class="QLabel" name="h_baslik">
+          <property name="text">
+           <string>Aylık teslim hedefi</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="hedef"/>
+        </item>
+        <item>
+         <widget class="QLabel" name="gerceklesen"/>
+        </item>
+        <item>
+         <widget class="QLabel" name="ilerleme"/>
+        </item>
+        <item>
+         <widget class="QPushButton" name="hedef_butonu">
+          <property name="text">
+           <string>Hedefi düzenle</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="bosluk3">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
    </item>
    <item>
-    <widget class="QWidget" name="filtre_alani" native="true">
-     <property name="minimumSize">
-      <size>
-       <width>0</width>
-       <height>50</height>
-      </size>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="QPushButton" name="csv_butonu">
-     <property name="text">
-      <string>CSV Dışa Aktar</string>
-     </property>
+    <widget class="QFrame" name="ay_karti">
+     <layout class="QVBoxLayout" name="v3">
+      <item>
+       <widget class="QLabel" name="a_baslik">
+        <property name="text">
+         <string>Aylık karşılaştırma</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="karsilastirma"/>
+      </item>
+     </layout>
     </widget>
    </item>
   </layout>
