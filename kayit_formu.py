@@ -1,7 +1,8 @@
+from pathlib import Path
+
+from PyQt6 import uic
 from PyQt6.QtCore import QDate
-from PyQt6.QtWidgets import (QComboBox, QDateEdit, QDoubleSpinBox,
-                             QFormLayout, QLabel, QLineEdit, QMessageBox,
-                             QPushButton, QWidget)
+from PyQt6.QtWidgets import QMessageBox, QWidget
 
 from modeller import AtikKaydi
 from veritabani import VeritabaniYoneticisi
@@ -10,44 +11,26 @@ from veritabani import VeritabaniYoneticisi
 class KayitFormu(QWidget):
     def __init__(self):
         super().__init__()
+        uic.loadUi(Path(__file__).with_name("kayit_formu.ui"), self)
+
         self.db = VeritabaniYoneticisi()
         self.kayit_id = None   # None ise yeni kayıt
         self.bitince = None    # düzenleme bitince çalışacak fonksiyon
 
-        self.baslik = QLabel()
-        self.tur = QComboBox()
         self.tur.addItems(["Kağıt / karton", "Plastik", "Cam",
                            "Metal", "Organik", "Diğer"])
         self.tur.setPlaceholderText("Tür seçin")
-        self.miktar = QDoubleSpinBox()
-        self.miktar.setDecimals(3)
-        self.miktar.setMaximum(10000)
-        self.miktar.setSuffix(" kg")
-        self.kayit_tarihi = QDateEdit()
-        self.kayit_tarihi.setMaximumDate(QDate.currentDate())
-        self.durum = QComboBox()
         self.durum.addItems(["Biriktiriliyor", "Teslim edildi",
                              "Geri dönüştürülemez"])
-        self.teslim_tarihi = QDateEdit()
+        self.miktar.setDecimals(3)
+        self.miktar.setMaximum(9999999999999)
+        self.miktar.setSuffix(" kg")
+        self.kayit_tarihi.setMaximumDate(QDate.currentDate())
         self.teslim_tarihi.setMaximumDate(QDate.currentDate())
-        self.aciklama = QLineEdit()
-        kaydet = QPushButton("Kaydet")
-        vazgec = QPushButton("Vazgeç")
-
-        form = QFormLayout(self)
-        form.addRow(self.baslik)
-        form.addRow("Atık türü:", self.tur)
-        form.addRow("Miktar:", self.miktar)
-        form.addRow("Kayıt tarihi:", self.kayit_tarihi)
-        form.addRow("Durum:", self.durum)
-        form.addRow("Teslim tarihi:", self.teslim_tarihi)
-        form.addRow("Açıklama:", self.aciklama)
-        form.addRow(kaydet)
-        form.addRow(vazgec)
 
         self.durum.currentTextChanged.connect(self.durum_degisti)
-        kaydet.clicked.connect(self.kaydet)
-        vazgec.clicked.connect(self.vazgec)
+        self.kaydet_butonu.clicked.connect(self.kaydet)
+        self.vazgec_butonu.clicked.connect(self.vazgec)
         self.temizle()
 
     def durum_degisti(self, durum):
@@ -85,6 +68,7 @@ class KayitFormu(QWidget):
         if not tur:
             QMessageBox.warning(self, "Döngü", "Atık türü seçin.")
             return
+
         kayit = AtikKaydi(
             tur,
             self.db.uygun_mu(tur),

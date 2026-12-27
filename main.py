@@ -20,9 +20,8 @@ QPushButton { background: #256347; color: white; border: none;
               border-radius: 6px; padding: 8px 18px; }
 QPushButton:hover { background: #2F7D59; }
 
-QLineEdit, QComboBox, QDateEdit, QDoubleSpinBox {
-    background: white; border: 1px solid #C5D5CC;
-    border-radius: 6px; padding: 6px; }
+QLineEdit { background: white; border: 1px solid #C5D5CC;
+            border-radius: 6px; padding: 6px; }
 
 QTableWidget { background: white; border: 1px solid #C5D5CC;
                border-radius: 6px; }
