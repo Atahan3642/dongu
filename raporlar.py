@@ -1,8 +1,11 @@
+from pathlib import Path
+
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
+from PyQt6 import uic
 from PyQt6.QtCore import QDate
-from PyQt6.QtWidgets import (QDateEdit, QFileDialog, QInputDialog, QLabel,
-                             QMessageBox, QPushButton, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QFileDialog, QInputDialog, QMessageBox,
+                             QVBoxLayout, QWidget)
 
 from filtre import Filtre
 from rapor_servisi import RaporServisi
@@ -12,30 +15,21 @@ from veritabani import VeritabaniYoneticisi
 class Raporlar(QWidget):
     def __init__(self):
         super().__init__()
+        uic.loadUi(Path(__file__).with_name("raporlar.ui"), self)
         self.db = VeritabaniYoneticisi()
         self.servis = RaporServisi(self.db)
 
-        self.ay = QDateEdit(QDate.currentDate())
-        self.hedef = QLabel()
-        self.karsilastirma = QLabel()
-        hedef_butonu = QPushButton("Hedefi Düzenle")
-        self.sekil = Figure()
+        # grafik ve filtreyi Designer'da ayırdığımız boş alanlara koy
+        self.sekil = Figure(layout="tight")
         self.grafik = FigureCanvasQTAgg(self.sekil)
+        QVBoxLayout(self.grafik_alani).addWidget(self.grafik)
         self.filtre = Filtre(lambda: None)
-        csv_butonu = QPushButton("CSV Dışa Aktar")
+        QVBoxLayout(self.filtre_alani).addWidget(self.filtre)
+        self.layout().setStretchFactor(self.grafik_alani, 1)
 
-        yerlesim = QVBoxLayout(self)
-        yerlesim.addWidget(self.ay)
-        yerlesim.addWidget(self.hedef)
-        yerlesim.addWidget(hedef_butonu)
-        yerlesim.addWidget(self.grafik, 1)
-        yerlesim.addWidget(self.karsilastirma)
-        yerlesim.addWidget(QLabel("CSV için filtre"))
-        yerlesim.addWidget(self.filtre)
-        yerlesim.addWidget(csv_butonu)
-
-        hedef_butonu.clicked.connect(self.hedef_duzenle)
-        csv_butonu.clicked.connect(self.csv_aktar)
+        self.hedef_butonu.clicked.connect(self.hedef_duzenle)
+        self.csv_butonu.clicked.connect(self.csv_aktar)
+        self.ay.setDate(QDate.currentDate())
         self.ay.dateChanged.connect(lambda: self.yenile())
         self.yenile()
 
@@ -50,7 +44,6 @@ class Raporlar(QWidget):
             self, "CSV Kaydet", "atik_kayitlari.csv", "CSV (*.csv)")
         if not yol:
             return
-
         try:
             self.servis.csv_yaz(yol, secilenler)
             QMessageBox.information(
