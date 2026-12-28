@@ -4,6 +4,7 @@ import sqlite3
 class VeritabaniYoneticisi:
     def __init__(self):
         self.baglanti = sqlite3.connect("dongu.db")
+        self.baglanti.execute("PRAGMA foreign_keys = ON")
         self.tablolari_olustur()
 
     def tablolari_olustur(self):
