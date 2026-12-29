@@ -2,6 +2,14 @@
 <ui version="4.0">
  <class>AnaPanel</class>
  <widget class="QWidget" name="AnaPanel">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>294</width>
+    <height>0</height>
+   </rect>
+  </property>
   <property name="styleSheet">
    <string notr="true">QFrame#k1, QFrame#k2, QFrame#k3, QFrame#hedef_karti, QFrame#son_karti { background: white; border: 1px solid #D5DEDA; border-radius: 8px; }
 QFrame#k1 QLabel, QFrame#k2 QLabel, QFrame#k3 QLabel, QFrame#hedef_karti QLabel, QFrame#son_karti QLabel { background: transparent; }
@@ -11,34 +19,125 @@ QLabel#hedef, QLabel#son_basligi { font-weight: bold; }
 QTableWidget#son_kayitlar { border: none; }</string>
   </property>
   <layout class="QVBoxLayout" name="ana">
-   <property name="spacing"><number>12</number></property>
-   <item><widget class="QLabel" name="sayfa_basligi"><property name="text"><string>Ana Panel</string></property></widget></item>
+   <property name="spacing">
+    <number>12</number>
+   </property>
+   <item>
+    <widget class="QLabel" name="sayfa_basligi">
+     <property name="text">
+      <string>Ana Panel</string>
+     </property>
+    </widget>
+   </item>
    <item>
     <layout class="QHBoxLayout" name="donem_satiri">
-     <item><widget class="QLabel" name="donem"/></item>
-     <item><widget class="QDateEdit" name="ay"/></item>
-     <item><spacer name="bosluk"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+     <item>
+      <widget class="QLabel" name="donem"/>
+     </item>
+     <item>
+      <widget class="QDateEdit" name="ay"/>
+     </item>
+     <item>
+      <spacer name="bosluk">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
     </layout>
    </item>
    <item>
     <layout class="QHBoxLayout" name="kartlar">
-     <item><widget class="QFrame" name="k1"><layout class="QVBoxLayout" name="v1">
-      <item><widget class="QLabel" name="b1"><property name="text"><string>Toplam atık</string></property></widget></item>
-      <item><widget class="QLabel" name="toplam"/></item></layout></widget></item>
-     <item><widget class="QFrame" name="k2"><layout class="QVBoxLayout" name="v2">
-      <item><widget class="QLabel" name="b2"><property name="text"><string>Teslim edilen</string></property></widget></item>
-      <item><widget class="QLabel" name="teslim"/></item></layout></widget></item>
-     <item><widget class="QFrame" name="k3"><layout class="QVBoxLayout" name="v3">
-      <item><widget class="QLabel" name="b3"><property name="text"><string>Teslim oranı</string></property></widget></item>
-      <item><widget class="QLabel" name="oran"/></item></layout></widget></item>
+     <item>
+      <widget class="QFrame" name="k1">
+       <layout class="QVBoxLayout" name="v1">
+        <item>
+         <widget class="QLabel" name="b1">
+          <property name="text">
+           <string>Toplam atık</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="toplam"/>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QFrame" name="k2">
+       <layout class="QVBoxLayout" name="v2">
+        <item>
+         <widget class="QLabel" name="b2">
+          <property name="text">
+           <string>Teslim edilen</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="teslim"/>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QFrame" name="k3">
+       <layout class="QVBoxLayout" name="v3">
+        <item>
+         <widget class="QLabel" name="b3">
+          <property name="text">
+           <string>Teslim oranı</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="oran"/>
+        </item>
+       </layout>
+      </widget>
+     </item>
     </layout>
    </item>
-   <item><widget class="QFrame" name="hedef_karti"><layout class="QVBoxLayout" name="v4">
-    <item><widget class="QLabel" name="hedef"/></item>
-    <item><widget class="QProgressBar" name="cubuk"><property name="textVisible"><bool>false</bool></property></widget></item></layout></widget></item>
-   <item><widget class="QFrame" name="son_karti"><layout class="QVBoxLayout" name="v5">
-    <item><widget class="QLabel" name="son_basligi"><property name="text"><string>Son kayıtlar</string></property></widget></item>
-    <item><widget class="QTableWidget" name="son_kayitlar"/></item></layout></widget></item>
+   <item>
+    <widget class="QFrame" name="hedef_karti">
+     <layout class="QVBoxLayout" name="v4">
+      <item>
+       <widget class="QLabel" name="hedef"/>
+      </item>
+      <item>
+       <widget class="QProgressBar" name="cubuk">
+        <property name="textVisible">
+         <bool>false</bool>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QFrame" name="son_karti">
+     <layout class="QVBoxLayout" name="v5">
+      <item>
+       <widget class="QLabel" name="son_basligi">
+        <property name="text">
+         <string>Son kayıtlar</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QTableWidget" name="son_kayitlar"/>
+      </item>
+     </layout>
+    </widget>
+   </item>
   </layout>
  </widget>
+ <resources/>
+ <connections/>
 </ui>
