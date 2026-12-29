@@ -1,4 +1,4 @@
-# Döngü: Atık ve Geri Dönüşüm Takip Sistemi (PyQt6)
+# Döngü: Atık ve Geri Dönüşüm Takip Sistemi 
 
 Döngü, evlerde ve küçük ofislerde oluşan atıkların türünü, miktarını, tarihini ve teslim durumunu takip etmeye yarayan bir masaüstü uygulamasıdır. Kullanıcı kayıt tutar, aylık teslim hedefi belirler ve sonuçları grafikle inceler. Veriler bilgisayarda yerel olarak saklanır, uygulama internet bağlantısı olmadan çalışır.
 
