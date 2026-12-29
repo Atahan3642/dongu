@@ -52,7 +52,7 @@ cd dongu
 
 Git yoksa GitHub sayfasındaki **Code > Download ZIP** seçeneği kullanılabilir.
 
-**Tek tıkla:** `baslat.bat` dosyasına çift tıklayın.
+**Tek tıkla:** `baslat.bat` dosyasına çift tıklayın. (Not: ZIP ile indirilen kopyalarda veya Windows Uygulama Denetimi (Smart App Control) açık cihazlarda baslat.bat ya da yeni oluşturulan .venv içindeki Qt DLL'leri engellenebilir.)
 
 **Terminalden:**
 
