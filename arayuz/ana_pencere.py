@@ -3,16 +3,16 @@ from pathlib import Path
 from PyQt6 import uic
 from PyQt6.QtWidgets import QMainWindow
 
-from ana_panel import AnaPanel
-from kayit_formu import KayitFormu
-from kayit_listesi import KayitListesi
-from raporlar import Raporlar
+from arayuz.ana_panel import AnaPanel
+from arayuz.kayit_formu import KayitFormu
+from arayuz.kayit_listesi import KayitListesi
+from arayuz.raporlar import Raporlar
 
 
 class AnaPencere(QMainWindow):
     def __init__(self):
         super().__init__()
-        uic.loadUi(Path(__file__).with_name("ana_pencere.ui"), self)
+        uic.loadUi(Path(__file__).parent.parent.joinpath("ui", "ana_pencere.ui"), self)
 
         panel = AnaPanel()
         liste = KayitListesi()

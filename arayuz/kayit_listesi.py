@@ -4,14 +4,14 @@ from PyQt6 import uic
 from PyQt6.QtCore import QDate, Qt
 from PyQt6.QtWidgets import (QMessageBox, QTableWidget, QTableWidgetItem, QWidget)
 
-from filtre import kucult
-from veritabani import VeritabaniYoneticisi
+from arayuz.filtre import kucult
+from veri.veritabani import VeritabaniYoneticisi
 
 
 class KayitListesi(QWidget):
     def __init__(self):
         super().__init__()
-        uic.loadUi(Path(__file__).with_name("kayit_listesi.ui"), self)
+        uic.loadUi(Path(__file__).parent.parent.joinpath("ui", "kayit_listesi.ui"), self)
         self.db = VeritabaniYoneticisi()
         self.duzenle_istegi = None
         self.yeni_istegi = None

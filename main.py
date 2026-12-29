@@ -6,7 +6,7 @@ from PyQt6.QtWidgets import QDateEdit
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication
 
-from ana_pencere import AnaPencere
+from arayuz.ana_pencere import AnaPencere
 
 STIL = """
 QWidget { background: #F4F7F5; color: #1F2D27; font-size: 14px; }

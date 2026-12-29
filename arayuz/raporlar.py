@@ -7,14 +7,14 @@ from PyQt6.QtCore import QDate, QLocale
 from PyQt6.QtWidgets import (QFileDialog, QInputDialog, QMessageBox,
                              QVBoxLayout, QWidget)
 
-from rapor_servisi import RaporServisi
-from veritabani import VeritabaniYoneticisi
+from veri.rapor_servisi import RaporServisi
+from veri.veritabani import VeritabaniYoneticisi
 
 
 class Raporlar(QWidget):
     def __init__(self):
         super().__init__()
-        uic.loadUi(Path(__file__).with_name("raporlar.ui"), self)
+        uic.loadUi(Path(__file__).parent.parent.joinpath("ui", "raporlar.ui"), self)
         self.db = VeritabaniYoneticisi()
         self.servis = RaporServisi(self.db)
         self.turkce = QLocale(QLocale.Language.Turkish,

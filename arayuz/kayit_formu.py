@@ -4,14 +4,14 @@ from PyQt6 import uic
 from PyQt6.QtCore import QDate
 from PyQt6.QtWidgets import QMessageBox, QWidget
 
-from modeller import AtikKaydi
-from veritabani import VeritabaniYoneticisi
+from veri.modeller import AtikKaydi
+from veri.veritabani import VeritabaniYoneticisi
 
 
 class KayitFormu(QWidget):
     def __init__(self):
         super().__init__()
-        uic.loadUi(Path(__file__).with_name("kayit_formu.ui"), self)
+        uic.loadUi(Path(__file__).parent.parent.joinpath("ui", "kayit_formu.ui"), self)
 
         self.db = VeritabaniYoneticisi()
         self.kayit_id = None   # None ise yeni kayıt
